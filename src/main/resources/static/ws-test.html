@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>WS test</title>
+</head>
+<body>
+<h3>WebSocket test</h3>
+<pre id="out"></pre>
+
+<script>
+  const out = document.getElementById('out');
+  out.textContent += "PAGE LOADED\n";
+</script>
+
+<!-- SockJS + STOMP z CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script>
+  const out2 = document.getElementById('out');
+
+  if (typeof SockJS === "undefined") out2.textContent += "ERROR: SockJS undefined\n";
+  if (typeof Stomp === "undefined") out2.textContent += "ERROR: Stomp undefined\n";
+
+  const sock = new SockJS('/my-websocket');
+  const stomp = Stomp.over(sock);
+
+  stomp.connect({}, function () {
+    out2.textContent += "CONNECTED\n";
+    stomp.subscribe('/topic/klienci', function (msg) {
+      out2.textContent += msg.body + "\n";
+    });
+  }, function (err) {
+    out2.textContent += "CONNECT ERROR: " + err + "\n";
+  });
+</script>
+</body>
+</html>
